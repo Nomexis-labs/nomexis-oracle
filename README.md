@@ -1,40 +1,123 @@
-![image](https://user-images.githubusercontent.com/105896/160323275-78ec4b03-fd99-44da-83c5-241708baf9d7.png)
+# Nomexis Oracle
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Solidity](https://img.shields.io/badge/Solidity-%5E0.8.0-363636.svg)](https://soliditylang.org/)
+[![Hardhat](https://img.shields.io/badge/Hardhat-2.0-yellow.svg)](https://hardhat.org/)
 
-# perp-oracle-contract
+Price feed infrastructure for Nomexis perpetual markets.
 
-[![@perp/perp-oracle-contract on npm](https://img.shields.io/npm/v/@perp/perp-oracle-contract?style=flat-square)](https://www.npmjs.com/package/@perp/perp-oracle-contract)
+> **Fork Notice**: This repository is based on Perpetual Protocol Oracle and remains licensed under GPL-3.0.
 
-This repository contains the oracle smart contracts for [Perpetual Protocol Curie (v2)](https://perp.com/). For core contracts, see [perp-curie-contract](https://github.com/perpetual-protocol/perp-curie-contract).
+## Overview
 
-Contract source code is also published as npm package:
+Nomexis Oracle provides secure and reliable price feeds from multiple sources to support perpetual market operations on Canton Network.
 
-- [@perp/perp-oracle-contract](https://www.npmjs.com/package/@perp/perp-oracle-contract)
+## Attribution
 
-## Local Development
+This project contains code derived from:
 
-You need Node.js 16+ to build. Use [nvm](https://github.com/nvm-sh/nvm) to install it.
+- **Perpetual Protocol Oracle**
+- Original price feed architecture and Chainlink adapters
+- License inherited from upstream: **GNU General Public License v3.0**
 
-Clone this repository, install Node.js dependencies, and build the source code:
+## What Nomexis Changed
 
-```bash
-git clone git@github.com:perpetual-protocol/perp-oracle-contract.git
-npm i
-npm run build
+- Deployment configuration for Canton Network
+- Market-specific feed calibration
+- Environment mapping and deployment scripts
+
+## Supported Price Feeds
+
+| Source | Type | Markets |
+|--------|------|---------|
+| Chainlink | Decentralized oracle network | BTC, ETH, major pairs |
+| Band Protocol | Cross-chain oracle | Alternative assets |
+| Uniswap V3 TWAP | On-chain price average | Long-tail assets |
+
+## Architecture
+
+```
+Oracle Contracts
+├── ChainlinkPriceFeed.sol     # Chainlink adapter
+├── ChainlinkPriceFeedV2.sol   # Chainlink V2 adapter
+├── ChainlinkPriceFeedV3.sol   # Chainlink V3 adapter
+├── BandPriceFeed.sol          # Band Protocol adapter
+├── UniswapV3PriceFeed.sol     # Uniswap TWAP oracle
+├── PriceFeedDispatcher.sol    # Feed aggregation and routing
+└── PriceFeedUpdater.sol       # Update management
 ```
 
-Run all the test cases:
+## Tech Stack
+
+- Solidity ^0.8.0
+- Hardhat
+- TypeScript
+- Ethers.js
+
+## Development
+
+### Prerequisites
+
+- Node.js 18+
+- pnpm
+
+### Setup
 
 ```bash
-npm run test
+git clone https://github.com/Nomexis-labs/nomexis-oracle.git
+cd nomexis-oracle
+pnpm install
 ```
 
-## Changelog
+### Compile
 
-See [CHANGELOG](https://github.com/perpetual-protocol/perp-oracle-contract/blob/main/CHANGELOG.md).
+```bash
+npx hardhat compile
+```
 
+### Test
+
+```bash
+npx hardhat test
+```
+
+## Deployment
+
+```bash
+# Deploy Chainlink price feed
+npx hardhat run scripts/deploy-chainlink.ts --network canton
+
+# Deploy price feed dispatcher
+npx hardhat run scripts/deploy-dispatcher.ts --network canton
+```
+
+## Configuration
+
+Each price feed requires:
+
+| Parameter | Description |
+|-----------|-------------|
+| `feedAddress` | Chainlink/Band feed contract address |
+| `updateThreshold` | Maximum age before stale |
+| `deviationThreshold` | Price change % requiring update |
+| `heartbeat` | Expected update interval |
+
+## License
+
+GNU General Public License v3.0 — see [LICENSE](./LICENSE).
+
+That means:
+
+- You may use, modify, and redistribute the code
+- Modified versions must also remain under GPL v3
+- Attribution and license preservation are required
+
+## Related Repositories
+
+- [nomexis-contracts](https://github.com/Nomexis-labs/nomexis-contracts) — Core trading contracts
+- [nomexis-web](https://github.com/Nomexis-labs/nomexis-web) — Trading frontend
+- [nomexis-docs](https://github.com/Nomexis-labs/nomexis-docs) — Documentation
 
 ---
 
-> If any features/functionalities described in the Perpetual Protocol documentation, code comments, marketing, community discussion or announcements, pre-production or testing code, or other non-production-code sources, vary or differ from the code used in production, in case of any dispute, the code used in production shall prevail.
-
+Built for the [Canton Network](https://canton.network) ecosystem.
